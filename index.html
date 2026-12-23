@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ôn Tập KHTN 9 - Trắc Nghiệm & Đúng/Sai</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --border: #e2e8f0;
+      --ok-bg: #dcfce7;
+      --ok-text: #166534;
+      --bad-bg: #fee2e2;
+      --bad-text: #991b1b;
+      --soft: #eff6ff;
+    }
+    body.dark {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #60a5fa;
+      --border: #334155;
+      --ok-bg: #14532d;
+      --ok-text: #bbf7d0;
+      --bad-bg: #7f1d1d;
+      --bad-text: #fecaca;
+      --soft: #172554;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .wrap {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 20px 16px 60px;
+    }
+    header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    h1 { margin: 0 0 6px; font-size: 1.45rem; }
+    .sub { color: var(--muted); font-size: 0.92rem; margin: 0 0 14px; }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    button, select {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 8px 13px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    button.primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+    button.primary:hover { background: var(--primary-hover); }
+    .toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.9rem;
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--soft);
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+    .progress {
+      flex: 1;
+      height: 8px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress > div {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      transition: width 0.25s;
+    }
+    .q-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 20px;
+      margin-bottom: 14px;
+    }
+    .q-meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .q-text { font-weight: 600; margin-bottom: 12px; white-space: pre-line; }
+    .opts { display: grid; gap: 8px; }
+    .opt {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      cursor: pointer;
+    }
+    .opt:hover { border-color: var(--primary); background: var(--soft); }
+    .opt input { margin-top: 3px; }
+    .tf-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+    }
+    .tf-stmt { flex: 1 1 360px; }
+    .tf-btns { display: flex; gap: 6px; }
+    .tf-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .correct { background: var(--ok-bg) !important; color: var(--ok-text) !important; border-color: #16a34a !important; }
+    .wrong { background: var(--bad-bg) !important; color: var(--bad-text) !important; border-color: #dc2626 !important; }
+    .explain {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--soft);
+      font-size: 0.88rem;
+    }
+    .summary {
+      background: var(--card);
+      border: 2px solid var(--primary);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+    .score { font-size: 1.6rem; font-weight: 800; color: var(--primary); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Ôn Tập KHTN 9 — Trắc Nghiệm & Đúng/Sai</h1>
+      <p class="sub">Đề cương cuối kì 1 (2026–2027) • Hỗ trợ trộn câu hỏi, trộn đáp án/ý (dòng) & chấm điểm chi tiết.</p>
+      <div class="controls">
+        <select id="filterType">
+          <option value="all">Tất cả (MCQ + Đúng/Sai)</option>
+          <option value="mcq">Chỉ Trắc nghiệm nhiều lựa chọn</option>
+          <option value="tf">Chỉ Đúng/Sai</option>
+        </select>
+        <select id="gradeMode">
+          <option value="submit">Chấm khi nộp bài</option>
+          <option value="instant">Chấm ngay từng câu</option>
+        </select>
+        <label class="toggle"><input type="checkbox" id="shuffleQ" checked /> Trộn câu</label>
+        <label class="toggle"><input type="checkbox" id="shuffleO" checked /> Trộn đáp án / dòng</label>
+        <button class="primary" id="btnRestart">Tạo đề mới</button>
+        <button id="btnSubmit">Nộp bài</button>
+        <button id="btnTheme">Sáng/Tối</button>
+      </div>
+    </header>
+
+    <div class="topbar">
+      <span id="statAnswered">Đã làm: 0/0</span>
+      <div class="progress"><div id="progressBar"></div></div>
+    </div>
+
+    <div id="summaryBox"></div>
+    <div id="quizContainer"></div>
+  </div>
+
+  <script>
+    const QUESTIONS = [
+      {
+        id: 1, type: "mcq", section: "Phần A",
+        q: "Câu 1: Từ kết quả thí nghiệm đưa nam châm lại gần/ra xa cuộn dây dẫn kín, học sinh rút ra kết luận nào sau đây?",
+        options: [
+          "Dòng điện cảm ứng xuất hiện khi cuộn dây được đặt gần nam châm, dù số đường sức từ xuyên qua tiết diện cuộn dây không thay đổi.",
+          "Dòng điện cảm ứng xuất hiện khi số đường sức từ xuyên qua tiết diện của cuộn dây dẫn kín biến thiên.",
+          "Dòng điện cảm ứng chỉ xuất hiện khi nam châm được đưa lại gần cuộn dây.",
+          "Dòng điện cảm ứng chỉ xuất hiện khi nam châm tiếp xúc trực tiếp với cuộn dây."
+        ],
+        ans: 1, explain: "Dòng điện cảm ứng chỉ xuất hiện khi số đường sức từ xuyên qua tiết diện cuộn dây dẫn kín biến thiên."
+      },
+      {
+        id: 2, type: "mcq", section: "Phần A",
+        q: "Câu 2: Năng lượng hóa thạch có những ưu điểm nào sau đây?",
+        options: [
+          "Dễ khai thác, chế biến, vận chuyển và tích trữ; công nghệ chuyển hóa thành các dạng năng lượng khác tương đối phổ biến, chi phí rẻ.",
+          "Có khả năng tái tạo nhanh, không bị cạn kiệt trong quá trình sử dụng.",
+          "Không gây ô nhiễm môi trường trong quá trình khai thác và sử dụng.",
+          "Có thể khai thác ở mọi nơi, không phụ thuộc vào điều kiện tự nhiên."
+        ],
+        ans: 0, explain: "Nhiên liệu hóa thạch phổ biến, dễ lưu trữ/vận chuyển và công nghệ chuyển hóa rẻ."
+      },
+      {
+        id: 3, type: "mcq", section: "Phần A",
+        q: "Câu 3: Khi sử dụng năng lượng hóa thạch, con người cần quan tâm đến những hạn chế nào sau đây?",
+        options: [
+          "Khó khai thác, khó vận chuyển và không thể tích trữ để sử dụng.",
+          "Có trữ lượng hạn chế, cần thời gian rất dài để hình thành; việc khai thác và sử dụng có thể gây ô nhiễm môi trường.",
+          "Không thể chuyển hóa thành điện năng và nhiệt năng.",
+          "Có khả năng tự phục hồi nhanh sau khi khai thác."
+        ],
+        ans: 1, explain: "Trữ lượng có hạn, tái tạo rất chậm và phát thải gây ô nhiễm/biến đổi khí hậu."
+      },
+      {
+        id: 4, type: "mcq", section: "Phần A",
+        q: "Câu 4: Trường hợp nào sau đây là ví dụ chứng tỏ việc đốt nhiên liệu hóa thạch có thể gây ô nhiễm môi trường?",
+        options: [
+          "Đốt than đá trong nhà máy nhiệt điện làm khói và bụi phát tán vào không khí.",
+          "Đốt củi để đun nấu làm nước trong nồi nóng lên.",
+          "Dùng năng lượng Mặt Trời để làm nóng nước.",
+          "Dùng sức gió để làm quay tua-bin phát điện."
+        ],
+        ans: 0, explain: "Than đá là nhiên liệu hóa thạch; đốt than phát thải khói bụi, SO2, CO2..."
+      },
+      {
+        id: 5, type: "mcq", section: "Phần A",
+        q: "Câu 5: Quan sát biểu đồ cơ cấu giá bán xăng dầu (Hình 3), giá nhiên liệu phụ thuộc chủ yếu vào yếu tố nào?",
+        options: ["Chi phí khai thác.", "Chi phí thuế.", "Chi phí lọc dầu và lợi nhuận.", "Chi phí phân phối và tiếp thị."],
+        ans: 0, explain: "Trong cơ cấu giá xăng dầu (theo đề cương), chi phí khai thác dầu thô chiếm tỉ trọng lớn nhất."
+      },
+      {
+        id: 6, type: "mcq", section: "Phần A",
+        q: "Câu 6: Biện pháp nào sau đây góp phần sử dụng hiệu quả năng lượng và bảo vệ môi trường?",
+        options: [
+          "Sử dụng các thiết bị điện ngay cả khi không có nhu cầu.",
+          "Tăng cường sử dụng nhiên liệu hóa thạch trong mọi hoạt động sản xuất.",
+          "Tắt các thiết bị điện khi không sử dụng, ưu tiên sử dụng thiết bị tiết kiệm năng lượng và các nguồn năng lượng tái tạo.",
+          "Sử dụng phương tiện cá nhân cho mọi chuyến đi, kể cả những quãng đường ngắn."
+        ],
+        ans: 2, explain: "Tiết kiệm điện + thiết bị hiệu suất cao + năng lượng tái tạo."
+      },
+      {
+        id: 7, type: "mcq", section: "Phần A",
+        q: "Câu 7: Khi dùng búa đập nhẹ vào một miếng nhôm, miếng nhôm bị biến dạng và có thể dát mỏng mà không bị vỡ vụn. Hiện tượng này chứng tỏ nhôm có tính chất vật lí nào?",
+        options: ["Tính dẫn điện.", "Tính dẫn nhiệt.", "Tính dẻo.", "Ánh kim."],
+        ans: 2, explain: "Tính dẻo giúp kim loại dễ dát mỏng, kéo sợi."
+      },
+      {
+        id: 8, type: "mcq", section: "Phần A",
+        q: "Câu 8: Đồng và nhôm thường được sử dụng làm lõi dây dẫn điện. Điều này chủ yếu dựa vào tính chất vật lí nào của chúng?",
+        options: ["Tính dẻo.", "Khả năng dẫn điện tốt.", "Ánh kim.", "Nhiệt độ nóng chảy cao."],
+        ans: 1, explain: "Lõi dây dẫn điện cần khả năng dẫn điện tốt (kết hợp độ dẻo)."
+      },
+      {
+        id: 9, type: "mcq", section: "Phần A",
+        q: "Câu 9: Khi cho ba kim loại riêng biệt: nhôm (Al), sắt (Fe) và vàng (Au) đốt trong khí oxygen, nhận xét nào sau đây đúng?",
+        options: [
+          "Cả nhôm, sắt và vàng đều không phản ứng với oxygen.",
+          "Chỉ có vàng phản ứng với oxygen, còn nhôm và sắt không phản ứng.",
+          "Nhôm và sắt phản ứng với oxygen tạo thành oxide kim loại, còn vàng không phản ứng với oxygen.",
+          "Cả ba kim loại đều phản ứng với oxygen tạo thành cùng một loại oxide."
+        ],
+        ans: 2, explain: "Au rất kém hoạt động nên không phản ứng với O2; Al và Fe tạo Al2O3, oxide sắt."
+      },
+      {
+        id: 10, type: "mcq", section: "Phần A",
+        q: "Câu 10: Khi cho Al, Fe và Au tác dụng với dung dịch CuSO4, nhận xét nào sau đây đúng?",
+        options: [
+          "Cả ba kim loại đều tác dụng với dung dịch CuSO4.",
+          "Nhôm và sắt tác dụng với dung dịch CuSO4, còn vàng không tác dụng.",
+          "Chỉ có vàng tác dụng với dung dịch CuSO4.",
+          "Cả ba kim loại đều không tác dụng với dung dịch CuSO4."
+        ],
+        ans: 1, explain: "Al và Fe đứng trước Cu trong dãy hoạt động hóa học nên đẩy được Cu; Au thì không."
+      },
+      {
+        id: 11, type: "mcq", section: "Phần A",
+        q: "Câu 11: Nhúng một dây đồng (Cu) vào dung dịch AgNO3. Hiện tượng quan sát được là gì?",
+        options: [
+          "Dây đồng tan dần, xuất hiện lớp kim loại màu trắng xám bám bên ngoài, dung dịch chuyển sang màu xanh.",
+          "Dây đồng tan dần, xuất hiện khí không màu.",
+          "Dây đồng không thay đổi, dung dịch vẫn không màu.",
+          "Dây đồng xuất hiện lớp chất rắn màu đen, dung dịch chuyển sang màu nâu đỏ."
+        ],
+        ans: 0, explain: "Cu đẩy Ag tạo Ag bám ngoài và dung dịch Cu(NO3)2 có màu xanh lam."
+      },
+      {
+        id: 12, type: "mcq", section: "Phần A",
+        q: "Câu 12: Nhúng một đinh sắt (Fe) vào dung dịch CuSO4. Hiện tượng quan sát được là gì?",
+        options: [
+          "Đinh sắt xuất hiện lớp chất rắn màu đỏ bám bên ngoài, dung dịch chuyển sang màu nâu đỏ.",
+          "Đinh sắt tan dần, màu xanh của dung dịch nhạt dần.",
+          "Đinh sắt không thay đổi, dung dịch vẫn không màu.",
+          "Đinh sắt tan dần, xuất hiện lớp chất rắn màu đỏ bám bên ngoài, màu xanh lam của dung dịch nhạt dần."
+        ],
+        ans: 3, explain: "Fe + CuSO4 -> FeSO4 + Cu (đỏ bám ngoài, màu xanh nhạt dần)."
+      },
+      {
+        id: 13, type: "mcq", section: "Phần A",
+        q: "Câu 13: Hợp kim là vật liệu kim loại có chứa ít nhất một ...(1)... và một số kim loại hoặc ...(2)... khác.",
+        options: [
+          "(1) kim loại cơ bản, (2) phi kim.",
+          "(1) phi kim, (2) kim loại cơ bản.",
+          "(1) kim loại cơ bản, (2) kim loại nhẹ.",
+          "(1) kim loại nặng, (2) phi kim."
+        ],
+        ans: 0, explain: "Định nghĩa hợp kim trong chương trình KHTN 9."
+      },
+      {
+        id: 14, type: "mcq", section: "Phần A",
+        q: "Câu 14: Inox có tính chất đặc trưng nào sau đây?",
+        options: ["Cứng, khó bị gỉ.", "Dẻo, nhẹ.", "Cứng, giòn, khó bị gỉ.", "Mềm, nhiệt độ nóng chảy thấp."],
+        ans: 0, explain: "Thép không gỉ (inox) cứng và chống ăn mòn/gỉ tốt."
+      },
+      {
+        id: 15, type: "mcq", section: "Phần A",
+        q: "Câu 15: Tính chất đặc trưng của đuy-ra (duralumin) là gì?",
+        options: ["Cứng, giòn, nặng.", "Dẻo, nhẹ, khó bị gỉ.", "Nhẹ, cứng, bền.", "Mềm, khó bị gỉ."],
+        ans: 2, explain: "Đuy-ra là hợp kim của nhôm, nổi bật với đặc tính nhẹ, cứng và bền."
+      },
+      {
+        id: 16, type: "mcq", section: "Phần A",
+        q: "Câu 16: Quá trình sản xuất gang từ quặng chứa Fe2O3 gồm 3 giai đoạn: (1) Tạo gang từ quặng, (2) Tạo CO, (3) Tạo xỉ, tách xỉ thu được gang. Trình tự đúng là?",
+        options: ["(1) -> (2) -> (3).", "(2) -> (3) -> (1).", "(3) -> (1) -> (2).", "(2) -> (1) -> (3)."],
+        ans: 3, explain: "Tạo CO làm chất khử -> khử quặng tạo gang -> tạo xỉ, tách xỉ."
+      },
+      {
+        id: 17, type: "mcq", section: "Phần A",
+        q: "Câu 17: Than hoạt tính được sử dụng trong các thiết bị lọc nước chủ yếu nhờ tính chất nào?",
+        options: [
+          "Có khả năng tan tốt trong nước.",
+          "Có khả năng hấp phụ nhiều chất.",
+          "Có khả năng dẫn điện tốt.",
+          "Có khả năng phản ứng mạnh với nước."
+        ],
+        ans: 1, explain: "Than hoạt tính có cấu trúc xốp, khả năng hấp phụ tạp chất, màu, mùi rất tốt."
+      },
+      {
+        id: 18, type: "mcq", section: "Phần A",
+        q: "Câu 18: Ứng dụng nào sau đây là của đơn chất lưu huỳnh (S)?",
+        options: [
+          "Khử trùng nước sinh hoạt và sản xuất nước Javel.",
+          "Lưu hóa cao su và sản xuất sulfuric acid.",
+          "Làm ruột bút chì và chất khử màu.",
+          "Làm mũi khoan và cắt kính."
+        ],
+        ans: 1, explain: "Lưu huỳnh dùng trong lưu hóa cao su, sản xuất H2SO4, thuốc trừ sâu..."
+      },
+      {
+        id: 19, type: "tf", section: "Phần B",
+        q: "Câu 19: Dựa vào dãy hoạt động hóa học của kim loại, xác định các phát biểu sau là Đúng hay Sai:",
+        statements: [
+          { id: "a", text: "Các kim loại Cu, Fe, Ca, Na được sắp xếp theo thứ tự mức độ hoạt động hóa học tăng dần.", ans: true, explain: "Cu < Fe < Ca < Na (tăng dần)." },
+          { id: "b", text: "Các kim loại như Na, Cu, Ca, Zn tác dụng được với nước ở điều kiện thường.", ans: false, explain: "Chỉ Na và Ca phản ứng mạnh với H2O ở điều kiện thường." },
+          { id: "c", text: "Kim loại Na, Al, Zn, Cu tác dụng được với dung dịch acid (HCl/H2SO4 loãng) tạo ra muối và khí H2.", ans: false, explain: "Cu đứng sau H nên không đẩy được H2 từ dung dịch acid loãng." },
+          { id: "d", text: "Kim loại Fe, Cu có thể đẩy được kim loại Ag ra khỏi dung dịch muối AgNO3.", ans: true, explain: "Cả Fe và Cu đều đứng trước Ag trong dãy hoạt động hóa học." }
+        ]
+      },
+      {
+        id: 20, type: "tf", section: "Phần B",
+        q: "Câu 20: Các phát biểu sau là Đúng hay Sai về tính chất giữa phi kim và kim loại?",
+        statements: [
+          { id: "a", text: "Kim loại thường có khả năng dẫn điện tốt, trong khi phi kim thường dẫn điện kém.", ans: true, explain: "Đúng tính chất đặc trưng." },
+          { id: "b", text: "Kim loại thường có nhiệt độ nóng chảy và nhiệt độ sôi cao hơn phi kim.", ans: true, explain: "Đa số đúng (trừ Hg, một số trường hợp đặc biệt)." },
+          { id: "c", text: "Kim loại có xu hướng nhường electron để tạo thành ion dương.", ans: true, explain: "Kim loại dễ nhường e tạo cation." },
+          { id: "d", text: "Magnesium phản ứng với oxygen tạo thành magnesium oxide (MgO) là một oxide acid.", ans: false, explain: "MgO là oxide base." }
+        ]
+      },
+      {
+        id: 21, type: "tf", section: "Phần B",
+        q: "Câu 21: Các phát biểu sau là Đúng hay Sai về một số tính chất giữa phi kim và kim loại?",
+        statements: [
+          { id: "a", text: "Phần lớn kim loại có khối lượng riêng lớn hơn phần lớn phi kim.", ans: true, explain: "Đúng." },
+          { id: "b", text: "Phi kim có xu hướng nhường electron để tạo thành ion dương.", ans: false, explain: "Phi kim có xu hướng nhận electron để tạo ion âm." },
+          { id: "c", text: "Khi phản ứng với oxygen, kim loại thường tạo thành oxide base.", ans: true, explain: "Đúng." },
+          { id: "d", text: "Carbon phản ứng với oxygen tạo thành carbon dioxide (CO2), là một oxide base.", ans: false, explain: "CO2 là oxide acid." }
+        ]
+      }
+    ];
+
+    let session = [];
+    let answers = {};
+    let submitted = false;
+
+    const elContainer = document.getElementById("quizContainer");
+    const elSummary = document.getElementById("summaryBox");
+    const elStat = document.getElementById("statAnswered");
+    const elBar = document.getElementById("progressBar");
+
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function buildSession() {
+      const filter = document.getElementById("filterType").value;
+      const shQ = document.getElementById("shuffleQ").checked;
+      const shO = document.getElementById("shuffleO").checked;
+
+      let list = QUESTIONS.filter(q => filter === "all" || q.type === filter);
+      if (shQ) list = shuffle(list);
+
+      session = list.map(q => {
+        if (q.type === "mcq") {
+          const pairs = q.options.map((text, idx) => ({ text, isAns: idx === q.ans }));
+          const opts = shO ? shuffle(pairs) : pairs;
+          return { ...q, opts };
+        } else {
+          const stmts = shO ? shuffle(q.statements) : q.statements.slice();
+          return { ...q, stmts };
+        }
+      });
+
+      answers = {};
+      submitted = false;
+      elSummary.innerHTML = "";
+      render();
+    }
+
+    function updateProgress() {
+      let totalUnits = 0, doneUnits = 0;
+      session.forEach(q => {
+        if (q.type === "mcq") {
+          totalUnits += 1;
+          if (answers[q.id] !== undefined) doneUnits += 1;
+        } else {
+          totalUnits += q.stmts.length;
+          const map = answers[q.id] || {};
+          doneUnits += Object.keys(map).length;
+        }
+      });
+      elStat.textContent = `Đã làm: ${doneUnits}/${totalUnits}`;
+      elBar.style.width = totalUnits ? `${(doneUnits / totalUnits) * 100}%` : "0%";
+    }
+
+    function render() {
+      const instant = document.getElementById("gradeMode").value === "instant";
+      elContainer.innerHTML = "";
+
+      session.forEach((q, idx) => {
+        const card = document.createElement("div");
+        card.className = "q-card";
+        card.innerHTML = `
+          <div class="q-meta">
+            <span>${q.section} • ${q.type === "mcq" ? "Trắc nghiệm" : "Đúng/Sai"}</span>
+            <span>Mục #${idx + 1}</span>
+          </div>
+          <div class="q-text">${q.q}</div>
+        `;
+
+        if (q.type === "mcq") {
+          const box = document.createElement("div");
+          box.className = "opts";
+          const picked = answers[q.id];
+          const showResult = submitted || (instant && picked !== undefined);
+
+          q.opts.forEach((opt, oIdx) => {
+            const label = document.createElement("label");
+            label.className = "opt";
+            if (showResult) {
+              if (opt.isAns) label.classList.add("correct");
+              else if (picked === oIdx) label.classList.add("wrong");
+            }
+            const letter = ["A", "B", "C", "D"][oIdx] || "";
+            label.innerHTML = `
+              <input type="radio" name="q_${q.id}" ${picked === oIdx ? "checked" : ""} />
+              <span><strong>${letter}.</strong> ${opt.text}</span>
+            `;
+            label.querySelector("input").addEventListener("change", () => {
+              answers[q.id] = oIdx;
+              updateProgress();
+              if (instant) render();
+            });
+            box.appendChild(label);
+          });
+          card.appendChild(box);
+
+          if (showResult) {
+            const ex = document.createElement("div");
+            ex.className = "explain";
+            ex.textContent = "Giải thích: " + q.explain;
+            card.appendChild(ex);
+          }
+        } else {
+          const map = answers[q.id] || {};
+          q.stmts.forEach(st => {
+            const row = document.createElement("div");
+            row.className = "tf-row";
+            const val = map[st.id];
+            const showResult = submitted || (instant && val !== undefined);
+
+            const stmtEl = document.createElement("div");
+            stmtEl.className = "tf-stmt";
+            stmtEl.innerHTML = `<strong>${st.id}.</strong> ${st.text}`;
+
+            const btns = document.createElement("div");
+            btns.className = "tf-btns";
+
+            [true, false].forEach(boolVal => {
+              const btn = document.createElement("button");
+              btn.type = "button";
+              btn.className = "tf-btn" + (val === boolVal ? " active" : "");
+              btn.textContent = boolVal ? "Đúng" : "Sai";
+              if (showResult) {
+                if (st.ans === boolVal) btn.classList.add("correct");
+                else if (val === boolVal) btn.classList.add("wrong");
+              }
+              btn.addEventListener("click", () => {
+                answers[q.id] = { ...(answers[q.id] || {}), [st.id]: boolVal };
+                updateProgress();
+                if (instant) render();
+              });
+              btns.appendChild(btn);
+            });
+
+            row.append(stmtEl, btns);
+            card.appendChild(row);
+
+            if (showResult) {
+              const ex = document.createElement("div");
+              ex.className = "explain";
+              ex.textContent = `Ý ${st.id} (${st.ans ? "Đúng" : "Sai"}): ${st.explain}`;
+              card.appendChild(ex);
+            }
+          });
+        }
+
+        elContainer.appendChild(card);
+      });
+
+      updateProgress();
+    }
+
+    function submitQuiz() {
+      submitted = true;
+
+      let mcqCorrect = 0, mcqTotal = 0;
+      let tfCorrect = 0, tfTotal = 0;
+
+      session.forEach(q => {
+        if (q.type === "mcq") {
+          mcqTotal++;
+          const picked = answers[q.id];
+          if (picked !== undefined && q.opts[picked]?.isAns) mcqCorrect++;
+        } else {
+          const map = answers[q.id] || {};
+          q.stmts.forEach(st => {
+            tfTotal++;
+            if (map[st.id] === st.ans) tfCorrect++;
+          });
+        }
+      });
+
+      const tfPoints = (tfCorrect * 0.25).toFixed(2);
+      const tfMax = (tfTotal * 0.25).toFixed(2);
+
+      elSummary.innerHTML = `
+        <div class="summary">
+          <div>Kết quả bài làm</div>
+          <div class="score">MCQ: ${mcqCorrect}/${mcqTotal} • Đúng/Sai: ${tfCorrect}/${tfTotal} ý (${tfPoints}/${tfMax} điểm)</div>
+          <div class="sub" style="margin-top:6px;">Kéo xuống để xem đáp án & giải thích chi tiết.</div>
+        </div>
+      `;
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    document.getElementById("btnRestart").addEventListener("click", buildSession);
+    document.getElementById("btnSubmit").addEventListener("click", submitQuiz);
+    document.getElementById("filterType").addEventListener("change", buildSession);
+    document.getElementById("gradeMode").addEventListener("change", render);
+    document.getElementById("btnTheme").addEventListener("click", () => {
+      document.body.classList.toggle("dark");
+    });
+
+    buildSession();
+  </script>
+</body>
+</html>
